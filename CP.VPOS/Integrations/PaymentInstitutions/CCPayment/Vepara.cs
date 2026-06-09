@@ -86,7 +86,10 @@ namespace CP.VPOS.Banks.Vepara
                 {"hash_key", "" }
             };
 
-            string hash_key = GenerateHashKey(totalStr, installmentStr, request.saleInfo.currency.ToString(), auth.merchantStorekey, request.orderNumber, auth.merchantPassword);
+            if (request.saleInfo.installment > 1 && auth.installmentCommissionPolicy != InstallmentCommissionPolicy.Default)
+                req.Add("is_comission_from_user", auth.installmentCommissionPolicy == InstallmentCommissionPolicy.ChargeToCustomer ? "1" : "2");
+
+            string hash_key = GenerateHashKeySale(totalStr, installmentStr, request.saleInfo.currency.ToString(), auth.merchantStorekey, request.orderNumber, auth.merchantPassword);
 
             req["hash_key"] = hash_key;
 
@@ -199,13 +202,16 @@ namespace CP.VPOS.Banks.Vepara
                 }},
                 {"hash_key", "" },
                 {"response_method", "POST" },
-                {"payment_completed_by", "app" },
+                {"payment_completed_by", "merchant" },
                 {"ip", request.customerIPAddress },
                 {"cancel_url", request.payment3D.returnURL },
                 {"return_url", request.payment3D.returnURL },
             };
 
-            string hash_key = GenerateHashKey(totalStr, installmentStr, request.saleInfo.currency.ToString(), auth.merchantStorekey, request.orderNumber, auth.merchantPassword);
+            if (request.saleInfo.installment > 1 && auth.installmentCommissionPolicy != InstallmentCommissionPolicy.Default)
+                req.Add("is_comission_from_user", auth.installmentCommissionPolicy == InstallmentCommissionPolicy.ChargeToCustomer ? "1" : "2");
+
+            string hash_key = GenerateHashKeySale(totalStr, installmentStr, request.saleInfo.currency.ToString(), auth.merchantStorekey, request.orderNumber, auth.merchantPassword);
 
             req["hash_key"] = hash_key;
 
@@ -225,14 +231,11 @@ namespace CP.VPOS.Banks.Vepara
         {
             SaleResponse response = new SaleResponse();
 
-            response.privateResponse = request?.responseArray;
+            response.privateResponse = new Dictionary<string, object>();
+
+            response.privateResponse.Add("response_1", request?.responseArray);
 
             bool hashValid = false;
-
-
-            if (request?.responseArray?.ContainsKey("auth_code") == true)
-                response.transactionId = request.responseArray["auth_code"].cpToString();
-
 
             if (request?.responseArray?.ContainsKey("invoice_id") == true)
                 response.orderNumber = request.responseArray["invoice_id"].cpToString();
@@ -254,10 +257,70 @@ namespace CP.VPOS.Banks.Vepara
                 response.statu = SaleResponseStatu.Error;
                 response.message = "Hash doğrulanamadı, ödeme onaylanmadı.";
             }
-            else if (request?.responseArray?.ContainsKey("payment_status") == true && request.responseArray["payment_status"].cpToString() == "1")
+            else if (request?.responseArray?.ContainsKey("md_status") == true && request.responseArray["md_status"].cpToString() == "1")
             {
-                response.statu = SaleResponseStatu.Success;
-                response.message = "İşlem başarılı";
+
+
+                VeparaTokenModel _token = null;
+
+                try
+                {
+                    _token = GetTokenModel(auth);
+                }
+                catch (Exception ex)
+                {
+                    response.statu = SaleResponseStatu.Error;
+                    response.message = ex.Message;
+
+                    return response;
+                }
+
+                string order_id = "";
+
+                if (request?.responseArray?.ContainsKey("order_id") == true)
+                    order_id = request.responseArray["order_id"].cpToString();
+
+                Dictionary<string, object> req = new Dictionary<string, object> {
+                    {"merchant_key", auth.merchantStorekey },
+                    {"invoice_id", response.orderNumber },
+                    {"order_id", order_id },
+                    {"status", "complete" },
+                    {"hash_key", "" },
+                };
+
+                string hash_key = GenerateHashKeyCompletePayment(req["merchant_key"].cpToString(), req["invoice_id"].cpToString(), req["order_id"].cpToString(), req["status"].cpToString(), auth.merchantPassword);
+
+                req["hash_key"] = hash_key;
+
+
+                string link = $"{(auth.testPlatform ? _urlAPITest : _urlAPILive)}/payment/complete";
+
+                string responseStr = Request(req, link, _token);
+
+                Dictionary<string, object> responseDic = JsonConvertHelper.Convert<Dictionary<string, object>>(responseStr);
+
+                response.privateResponse.Add("response_2", responseDic);
+
+                if (responseDic?.ContainsKey("status_code") == true && responseDic["status_code"].cpToString() == "100")
+                {
+                    Dictionary<string, object> responseDicData = JsonConvertHelper.Convert<Dictionary<string, object>>(JsonConvertHelper.Json(responseDic["data"]));
+
+                    if (responseDicData?.ContainsKey("auth_code") == true)
+                        response.transactionId = responseDicData["auth_code"].cpToString();
+
+                    response.statu = SaleResponseStatu.Success;
+                    response.message = "İşlem başarılı";
+                }
+                else if (responseDic?.ContainsKey("status_description") == true && responseDic["status_description"].cpToString() != "")
+                {
+                    response.statu = SaleResponseStatu.Error;
+                    response.message = responseDic["status_description"].cpToString();
+                }
+                else
+                {
+                    response.statu = SaleResponseStatu.Error;
+                    response.message = "İşlem sırasında bir hata oluştu";
+                }
             }
             else if (request?.responseArray?.ContainsKey("error") == true && request.responseArray["error"].cpToString() != "")
             {
@@ -292,14 +355,20 @@ namespace CP.VPOS.Banks.Vepara
             }
 
 
+            string totalStr = "0";
+
             Dictionary<string, object> req = new Dictionary<string, object> {
                 {"invoice_id", request.orderNumber },
-                {"amount", 0 },
+                {"amount", totalStr },
                 {"app_id", auth.merchantUser },
                 {"app_secret", auth.merchantPassword },
                 {"merchant_key", auth.merchantStorekey },
                 {"hash_key", "" }
             };
+
+            string hash_key = GenerateHashKeyRefund(totalStr, request.orderNumber, auth.merchantStorekey, auth.merchantPassword);
+
+            req["hash_key"] = hash_key;
 
 
             string link = $"{(auth.testPlatform ? _urlAPITest : _urlAPILive)}/api/refund";
@@ -349,14 +418,20 @@ namespace CP.VPOS.Banks.Vepara
             }
 
 
+            string totalStr = request.refundAmount.ToString("N2", CultureInfo.GetCultureInfo("tr-TR")).Replace(".", "").Replace(",", ".");
+
             Dictionary<string, object> req = new Dictionary<string, object> {
                 {"invoice_id", request.orderNumber },
-                {"amount", request.refundAmount },
+                {"amount", totalStr },
                 {"app_id", auth.merchantUser },
                 {"app_secret", auth.merchantPassword },
                 {"merchant_key", auth.merchantStorekey },
                 {"hash_key", "" }
             };
+
+            string hash_key = GenerateHashKeyRefund(totalStr, request.orderNumber, auth.merchantStorekey, auth.merchantPassword);
+
+            req["hash_key"] = hash_key;
 
 
             string link = $"{(auth.testPlatform ? _urlAPITest : _urlAPILive)}/api/refund";
@@ -446,6 +521,19 @@ namespace CP.VPOS.Banks.Vepara
                                         string getpos_card_program = installmentModel["card_program"].cpToString().ToUpper(System.Globalization.CultureInfo.GetCultureInfo("en-US"));
                                         float user_commission_percentage = installmentModel["user_commission_percentage"].cpToSingle();
 
+                                        if (auth.installmentCommissionPolicy == InstallmentCommissionPolicy.AbsorbByMerchant)
+                                            user_commission_percentage = 0;
+                                        else if (auth.installmentCommissionPolicy == InstallmentCommissionPolicy.ChargeToCustomer)
+                                        {
+                                            if (installmentModel?.ContainsKey("merchant_commission_percentage") == true && installmentModel["merchant_commission_percentage"].cpToString() != "x")
+                                            {
+                                                float merchant_commission_percentage = installmentModel["merchant_commission_percentage"].cpToSingle();
+                                                user_commission_percentage = FoundationHelper.CalculateCustomerCommissionRate(merchant_commission_percentage);
+                                            }
+                                            else
+                                                continue;
+                                        }
+
                                         switch (getpos_card_program)
                                         {
                                             case "MAXIMUM": creditCardProgram = CreditCardProgram.Maximum; break;
@@ -515,6 +603,9 @@ namespace CP.VPOS.Banks.Vepara
                 {"merchant_key", auth.merchantStorekey },
             };
 
+            if (auth.installmentCommissionPolicy != InstallmentCommissionPolicy.Default)
+                req.Add("is_comission_from_user", auth.installmentCommissionPolicy == InstallmentCommissionPolicy.ChargeToCustomer ? "1" : "2");
+
 
             string link = $"{(auth.testPlatform ? _urlAPITest : _urlAPILive)}/api/getpos";
 
@@ -564,6 +655,7 @@ namespace CP.VPOS.Banks.Vepara
 
             return response;
         }
+
 
 
         private VeparaTokenModel GetTokenModel(VirtualPOSAuth auth)
@@ -628,10 +720,8 @@ namespace CP.VPOS.Banks.Vepara
             return responseString;
         }
 
-        private string GenerateHashKey(string total, string installment, string currencyCode, string merchantKey, string invoiceId, string appSecret)
+        private string GenerateHashKey(string text, string appSecret)
         {
-            var data = total + "|" + installment + "|" + currencyCode + "|" + merchantKey + "|" + invoiceId;
-
             var mtRand = new Random();
 
             var iv = Sha1Hash(mtRand.Next().ToString()).Substring(0, 16);
@@ -644,12 +734,33 @@ namespace CP.VPOS.Banks.Vepara
                 saltWithPassword = GetHash(sha256Hash, password + salt);
             }
 
-            var encrypted = Encryptor(data, saltWithPassword.Substring(0, 32), iv);
+            var encrypted = Encryptor(text, saltWithPassword.Substring(0, 32), iv);
 
             var msgEncryptedBundle = iv + ":" + salt + ":" + encrypted;
             msgEncryptedBundle = msgEncryptedBundle.Replace("/", "__");
 
             return msgEncryptedBundle;
+        }
+
+        private string GenerateHashKeySale(string total, string installment, string currencyCode, string merchantKey, string invoiceId, string appSecret)
+        {
+            string text = total + "|" + installment + "|" + currencyCode + "|" + merchantKey + "|" + invoiceId;
+
+            return GenerateHashKey(text, appSecret);
+        }
+
+        private string GenerateHashKeyCompletePayment(string merchant_key, string invoice_id, string order_id, string complete_status, string appSecret)
+        {
+            string text = merchant_key + "|" + invoice_id + "|" + order_id + "|" + complete_status;
+
+            return GenerateHashKey(text, appSecret);
+        }
+
+        private string GenerateHashKeyRefund(string total, string invoice_id, string merchantKey, string appSecret)
+        {
+            string text = total + "|" + invoice_id + "|" + merchantKey;
+
+            return GenerateHashKey(text, appSecret);
         }
 
         private IList<string> ValidateHashKey(string hashKey, string appSecret)

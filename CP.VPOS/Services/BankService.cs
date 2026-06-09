@@ -1,4 +1,5 @@
 ﻿using CP.VPOS.Models;
+using System.Collections.Generic;
 using CP.VPOS.Banks.Akbank;
 using CP.VPOS.Banks.AlternatifBank;
 using CP.VPOS.Banks.Anadolubank;
@@ -30,7 +31,11 @@ using CP.VPOS.Banks.Vepara;
 using CP.VPOS.Banks.ZiraatPay;
 using CP.VPOS.Banks.VakifPayS;
 using CP.VPOS.Banks.Tami;
-using System.Collections.Generic;
+using CP.VPOS.Banks.HalkOde;
+using CP.VPOS.Banks.KuveytTurk;
+using CP.VPOS.Banks.VakifKatilim;
+using CP.VPOS.Banks.PayNKolay;
+using CP.VPOS.Banks.Paynet;
 
 namespace CP.VPOS.Services
 {
@@ -59,7 +64,12 @@ namespace CP.VPOS.Services
         public static readonly string Sekerbank = "0059";
         public static readonly string ZiraatBankasi = "0010";
         public static readonly string AktifYatirimBankasi = "0143";
+        public static readonly string VakifKatilim = "0210";
+        public static readonly string ZiraatKatilim = "0209";
 
+        public static readonly string Paynet = "9977";
+        public static readonly string PayNKolay = "9978";
+        public static readonly string HalkOde = "9979";
         public static readonly string Tami = "9980";
         public static readonly string VakifPayS = "9981";
         public static readonly string ZiraatPay = "9982";
@@ -98,7 +108,7 @@ namespace CP.VPOS.Services
             new Bank{BankCode = "0123", BankName = "HSBC"},
             new Bank{BankCode = "0099", BankName = "ING Bank", BankService = typeof(INGBankVirtualPOSService)},
             new Bank{BankCode = "0064", BankName = "İş Bankası", BankService = typeof(IsBankasiVirtualPOSService)},
-            new Bank{BankCode = "0205", BankName = "Kuveyt Türk"},
+            new Bank{BankCode = "0205", BankName = "Kuveyt Türk", BankService = typeof(KuveytTurkVirtualPOSService)},
             new Bank{BankCode = "0146", BankName = "Odeabank"},
             new Bank{BankCode = "0032", BankName = "Türk Ekonomi Bankası", BankService = typeof(TurkEkonomiBankasiVirtualPOSService)},
             new Bank{BankCode = "0206", BankName = "Türkiye Finans", BankService = typeof(TurkiyeFinansVirtualPOSService)},
@@ -107,12 +117,17 @@ namespace CP.VPOS.Services
             new Bank{BankCode = "0059", BankName = "Şekerbank", BankService = typeof(SekerbankVirtualPOSService)},
             new Bank{BankCode = "0010", BankName = "Ziraat Bankası", BankService = typeof(ZiraatBankasiVirtualPOSService)},
             new Bank{BankCode = "0143", BankName = "Aktif Yatırım Bankası"},
+            new Bank{BankCode = "0210", BankName = "Vakıf Katılım", BankService = typeof(VakifKatilimVirtualPOSService)},
+            new Bank{BankCode = "0209", BankName = "Ziraat Katılım" },
 
+            new Bank{BankCode = "9977", BankName = "Paynet", BankService = typeof(PaynetVirtualPOSService), CollectiveVPOS = true, InstallmentAPI = true, CommissionAutoAdd = true},
+            new Bank{BankCode = "9978", BankName = "PayNKolay", BankService = typeof(PayNKolayVirtualPOSService), CollectiveVPOS = true, InstallmentAPI = true, CommissionAutoAdd = true},
+            new Bank{BankCode = "9979", BankName = "HalkÖde", BankService = typeof(HalkOdeVirtualPOSService), CollectiveVPOS = true, InstallmentAPI = true, CommissionAutoAdd = true},
             new Bank{BankCode = "9980", BankName = "Tami", BankService = typeof(TamiVirtualPOSService), CollectiveVPOS = true, InstallmentAPI = true, CommissionAutoAdd = true},
             new Bank{BankCode = "9981", BankName = "VakıfPayS", BankService = typeof(VakifPaySVirtualPOSService), CollectiveVPOS = true, InstallmentAPI = true, CommissionAutoAdd = true},
             new Bank{BankCode = "9982", BankName = "ZiraatPay", BankService = typeof(ZiraatPayVirtualPOSService), CollectiveVPOS = true, InstallmentAPI = true, CommissionAutoAdd = true},
             new Bank{BankCode = "9983", BankName = "Vepara", BankService = typeof(VeparaVirtualPOSService), CollectiveVPOS = true, InstallmentAPI = true, CommissionAutoAdd = true},
-            new Bank{BankCode = "9984", BankName = "Moka", BankService = typeof(MokaVirtualPOSService), CollectiveVPOS = true, InstallmentAPI = true, CommissionAutoAdd = true},
+            new Bank{BankCode = "9984", BankName = "Moka", BankService = typeof(MokaVirtualPOSService), CollectiveVPOS = true, InstallmentAPI = true, CommissionAutoAdd = false},
             new Bank{BankCode = "9985", BankName = "Ahlpay", BankService = typeof(AhlpayVirtualPOSService), CollectiveVPOS = true, InstallmentAPI = true, CommissionAutoAdd = true},
             new Bank{BankCode = "9986", BankName = "IQmoney", BankService = typeof(IQmoneyVirtualPOSService), CollectiveVPOS = true, InstallmentAPI = true, CommissionAutoAdd = true},
             new Bank{BankCode = "9987", BankName = "Parolapara", BankService = typeof(ParolaparaVirtualPOSService), CollectiveVPOS = true, InstallmentAPI = true, CommissionAutoAdd = true},

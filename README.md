@@ -16,22 +16,8 @@ CP.VPOS, Türkiye'deki birçok bankanın sanal pos entegrasyonlarını tek bir k
 + **.NET Uyumluluğu:** Kütüphane, .NET Framework, .NET Core ve .NET MAUI da dahil olmak üzere tüm .NET sürümleriyle tam uyumludur. Bu sayede farklı projelerde kolayca entegre edilerek kullanılabilir.
 
 ## Sürüm Notları
-### v2.3.0
- - Tami sanal pos entegrasyonu eklendi.
-### v2.2.2
- - Kart bin listesi güncellendi.
-### v2.2.1
- - İş bankası test ortamı api adresleri güncellendi.
-### v2.2.0
- - ZiraatPay ve VakıfPayS sanal pos entegrasyonları eklendi.
-### v2.1.1
- - Nestpay bankalarında 3D'siz işlemlere sipariş numarası eklendi.
-### v2.1.0
- - Vepara sanal pos entegrasyonu eklendi.
-### v2.0.1
- - QNBpay, Paybull, Parolapara, IQmoney sanal poslarında tüm taksit seçenekleri sorgulama `AllInstallmentQuery` bug fix
-### v2.0.0
- - Akbank yeni sanal pos altyapısı geliştirmesi yapıldı. Akbank aşamalı olarak sanal pos müşterilerini nestpay üzerinden kendi altyapsını geçiriyor. Halihazırda akbank kullananlar bu versiyona geçmeden önce yeni altyapı için erişim bilgilerini bankadan talep etmeliler veya eski (Nestpay) entegrasyonunu kullanmak isteyenler `CP.VPOS.Services.BankService.AkbankNestpay` veya `9046` kodu ile Nestpay üzerinden kullanabilirler.
+
+Son değişiklikler için: [CHANGELOG.md](CHANGELOG.md)
 
 ## Kütüphaneyi Nasıl Kullanabilirsiniz?
 CP.VPOS kütüphanesini NuGet paket yöneticisi aracılığıyla projenize ekleyebilirsiniz. Kütüphanenin kullanımıyla ilgili aşağıda bulunan kod örneklerine göz atabilirsiniz.
@@ -66,7 +52,7 @@ Dotnet CLI
 | Şekerbank | ✔️ | ✔️ | ✔️ | ✔️ |
 | Türk Ekonomi Bankası | ✔️ | ✔️ | ✔️ | ✔️ |
 | Türkiye Finans | ✔️ | ✔️ | ✔️ | ✔️ |
-| Vakıfbank | ✔️ | ✔️ | ❌ | ❌ |
+| Vakıfbank | ✔️ | ✔️ | ✔️ | ✔️ |
 | Yapı Kredı Bankası | ✔️ | ✔️ | ❌ | ❌ |
 | Ziraat Bankası | ✔️ | ✔️ | ✔️ | ✔️ |
 | Cardplus | ✔️ | ✔️ | ✔️ | ✔️ |
@@ -85,6 +71,11 @@ Dotnet CLI
 | ZiraatPay | ✔️ | ✔️ | ✔️ | ✔️ |
 | VakıfPayS | ✔️ | ✔️ | ✔️ | ✔️ |
 | Tami | ✔️ | ✔️ | ✔️ | ✔️ |
+| HalkÖde | ✔️ | ✔️ | ✔️ | ✔️ |
+| Kuveyt Türk | ✔️ | ✔️ | ❌ | ❌ |
+| Vakıf Katılım | ✔️ | ✔️ | ❌ | ❌ |
+| PayNKolay | ✔️ | ✔️ | ✔️ | ✔️ |
+| Paynet | ✔️ | ✔️ | ✔️ | ✔️ |
 
 
 
@@ -115,7 +106,7 @@ Sanal POS bazlı alan açıklamaları:
 | Alternatif Bank | CP.VPOS.Services.BankService.AlternatifBank | Mağaza Kodu | Api Kullanıcısı Adı | Api Kullanıcısı Şifre | 3D Storekey (Üye İş Yeri Anahtarı) |
 | Anadolubank | CP.VPOS.Services.BankService.Anadolubank | Mağaza Kodu | Api Kullanıcısı Adı | Api Kullanıcısı Şifre | 3D Storekey (Üye İş Yeri Anahtarı) |
 | Denizbank | CP.VPOS.Services.BankService.Denizbank | Mağaza Kodu | Api Kullanıcısı Adı | Api Kullanıcısı Şifre | 3D Storekey (Üye İş Yeri Anahtarı) |
-| QNB Finansbank | CP.VPOS.Services.BankService.QNBFinansbank | Mağaza Kodu | Api Kullanıcısı Adı | Api Kullanıcısı Şifre | 3D Storekey (Üye İş Yeri Anahtarı) |
+| QNB Finansbank | CP.VPOS.Services.BankService.QNBFinansbank | Üye İşyeri Kodu | Api Kullanıcısı Adı | Api Kullanıcısı Şifre | Üye İşyeri Şifre |
 | Finansbank Nestpay | CP.VPOS.Services.BankService.FinansbankNestpay | Mağaza Kodu | Api Kullanıcısı Adı | Api Kullanıcısı Şifre | 3D Storekey (Üye İş Yeri Anahtarı) |
 | Garanti BBVA | CP.VPOS.Services.BankService.GarantiBBVA | Firma Kodu | Terminal No | `PROVAUT` kullanıcısı şifresi | 3D secure anahtarı |
 | Halkbank | CP.VPOS.Services.BankService.Halkbank | Mağaza Kodu | Api Kullanıcısı Adı | Api Kullanıcısı Şifre | 3D Storekey (Üye İş Yeri Anahtarı) |
@@ -143,7 +134,11 @@ Sanal POS bazlı alan açıklamaları:
 | ZiraatPay | CP.VPOS.Services.BankService.ZiraatPay | Firma Kodu | Api Kullanıcısı Adı | Api Kullanıcısı Şifre | |
 | VakıfPayS | CP.VPOS.Services.BankService.VakifPayS | Firma Kodu | Api Kullanıcısı Adı | Api Kullanıcısı Şifre | |
 | Tami | CP.VPOS.Services.BankService.Tami | Üye İşyeri No | Terminal No | `KidValue` + "\|" + `KValue` | Secret Key |
-
+| HalkÖde | CP.VPOS.Services.BankService.HalkOde | Üye İşyeri ID | Uygulama Anahtarı | Uygulama Parolası | Üye İşyeri Anahtarı |
+| Kuveyt Türk | CP.VPOS.Services.BankService.KuveytTurk | MerchantId | UserName | Password | CustomerId |
+| Vakıf Katılım | CP.VPOS.Services.BankService.VakifKatilim | MerchantId | UserName | Password | CustomerId |
+| PayNKolay | CP.VPOS.Services.BankService.PayNKolay | sx (Token) | sx list | sx iptal | Merchant Secret Key |
+| Paynet | CP.VPOS.Services.BankService.Paynet | Bayi Kodu | Publishable Key | Secret Key | |
 
 
 ## 3D'siz Direkt Satış İşlemi
