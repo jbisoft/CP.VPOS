@@ -20,4 +20,3 @@ _ReSharper.*
 *.nuget.targets
 *.orig
 .DS_Store
-.claude/settings.local.json
